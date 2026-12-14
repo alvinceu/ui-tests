@@ -1,0 +1,6 @@
+name: ui-tests-juice-shop
+services:
+  juice-shop:
+    image: ${JUICE_SHOP_IMAGE:?Set JUICE_SHOP_IMAGE}
+    ports:
+      - "${JUICE_SHOP_HOST:?Set JUICE_SHOP_HOST}:${JUICE_SHOP_PORT:?Set JUICE_SHOP_PORT}:3000"
