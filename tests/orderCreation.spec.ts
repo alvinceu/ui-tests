@@ -116,4 +116,38 @@ test.describe('Выбор данных и подтверждение заказ�
         await card.click();
         await page.getByRole('button', { name: 'Proceed to review' }).click();
     }
+
+    test('[AT-01] Создание заказа с сохраненной картой', async ({ context, page, request, baseURL }) => {
+        const productName = 'Apple Juice (1000ml)';
+        await test.step('Предусловия: Пользователь авторизован, у пользователя есть адрес доставки и способ оплаты, корзина содержит один товар “Apple Juice (1000ml)”.', async () => {
+            await prepareCheckoutWithProduct({ context, page, request, baseURL }, productName);
+        });
+
+        await test.step('Шаги:', async () => {
+            await test.step('1. Пользователь переходит в корзину и нажимает “Checkout”', async () => {
+                await openCheckout(page);
+            });
+
+            await test.step('2. Пользователь Пользователь выбирает сохранненый адрес доставки и нажимает “Continue”', async () => {
+                await chooseSavedAddress(page);
+            });
+
+            await test.step('3. Пользователь выбирает “One Day Delivery” и нажимает “Continue”', async () => {
+                await chooseOneDayDelivery(page);
+            });
+
+            await test.step('4. Пользователь выбирает сохраненный способ оплаты и переходит к итогам заказа.', async () => {
+                await chooseSavedCard(page);
+            });
+
+            await test.step('5. Пользователь нажимает “Place your order and pay”', async () => {
+                await page.getByRole('button', { name: 'Complete your purchase' }).click();
+            });
+        });
+
+        await test.step('Ожидаемый результат: Откроется страница подтверждения заказа. На ней отобразиться сообщение “Thank you for your purchase!” и товар “Apple Juice (1000ml)”', async () => {
+            await expect(page.getByRole('heading', { name: 'Thank you for your purchase!' })).toBeVisible();
+            await expect(page.getByRole('cell', { name: productName, exact: true })).toBeVisible();
+        });
+    });
 });
