@@ -224,4 +224,35 @@ test.describe('Выбор данных и подтверждение заказ�
             await expect(summaryAmount('Total Price')).toHaveText(expectedTotal);
         });
     });
+
+    test('[AT-04] Продолжение оформления без выбора способа оплаты', async ({ context, page, request, baseURL }) => {
+        await test.step('Предусловия: Пользователь авторизован, у пользователя есть сохраненная адрес доставки и сохраненная карта. В корзине есть один товар “Apple Juice (1000ml)”.', async () => {
+            await prepareCheckoutWithProduct({ context, page, request, baseURL }, 'Apple Juice (1000ml)');
+        });
+
+        await test.step('Шаги:', async () => {
+            await test.step('1. Пользователь открывает корзину и нажимает “Checkout”', async () => {
+                await openCheckout(page);
+            });
+
+            await test.step('2. Пользователь выбирает сохраненный адрес доставки и нажимает “Continue”', async () => {
+                await chooseSavedAddress(page);
+            });
+
+            await test.step('3. Пользователь выбирает “One Day Delivery” и нажимает “Continue”', async () => {
+                await chooseOneDayDelivery(page);
+            });
+
+            await test.step('4. На странице оплаты пользователь оставляет все способы оплаты не выбранными', async () => {
+                await getOnlySavedOption(page);
+                await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+            });
+        });
+
+        await test.step('Ожидаемый результат: Кнопка “Continue” не нажимается. Пользователь остается на странице выбора способа оплаты.', async () => {
+            await expect(page.getByRole('button', { name: 'Proceed to review' })).toBeDisabled();
+            await expect(page.getByRole('heading', { name: 'My Payment Options', exact: true })).toBeVisible();
+            await expect(page).toHaveURL(/#\/payment\/shop/);
+        });
+    });
 });
