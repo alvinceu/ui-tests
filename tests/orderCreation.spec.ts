@@ -173,4 +173,55 @@ test.describe('Выбор данных и подтверждение заказ�
             await expect(page).toHaveURL(/#\/address\/select/);
         });
     });
+
+    test('[AT-03] Стоимость one day delivery учитывается в итоговой стоимости', async ({ context, page, request, baseURL }) => {
+        const amountPattern = /^\d+\.\d{2}\s*¤$/;
+
+        function summaryAmount(label: string) {
+            const labelCell = page.getByRole('cell', { name: label, exact: true });
+            return page.getByRole('row')
+                .filter({ has: labelCell })
+                .getByRole('cell', { name: amountPattern });
+        }
+
+        function toMinorUnits(amount: string) {
+            return Number(amount.replace(/\D/g, ''));
+        }
+
+        await test.step('Предусловия: Пользователь авторизован, у пользователя есть сохраненная адрес доставки и сохраненная карта. В корзине есть один товар “Apple Juice (1000ml)”. Скидки не применены.', async () => {
+            await prepareCheckoutWithProduct({ context, page, request, baseURL }, 'Apple Juice (1000ml)');
+        });
+
+        const quotedDeliveryPrice = await test.step('Шаги:', async () => {
+            await test.step('1. Пользователь открывает корзину и нажимает “Checkout”', async () => {
+                await openCheckout(page);
+            });
+
+            await test.step('2. Пользователь выбирает сохраненный адрес доставки и нажимает “Continue”', async () => {
+                await chooseSavedAddress(page);
+            });
+
+            const deliveryPrice = await test.step('3. Пользователь запоминает указанную стоимость “One Day Delivery”, выбирает этот способ доставки и нажимает “Contitnue”', async () => {
+                const price = await oneDayDeliveryRow(page).getByRole('cell', { name: amountPattern }).innerText();
+                await chooseOneDayDelivery(page);
+                return price.trim();
+            });
+
+            await test.step('4. Пользователь выбирает сохраненную карту и переходит к итогам заказа', async () => {
+                await chooseSavedCard(page);
+            });
+
+            return deliveryPrice;
+        });
+
+        await test.step('Ожидаемый результат: В итогах заказа стоимость доставки совпадает с ценой, указанной при выборе “One Day Delivery”. Итоговая стоимость равна стоимости товара, а также его доставки.', async () => {
+            await expect(summaryAmount('Delivery')).toHaveText(quotedDeliveryPrice);
+            await expect(summaryAmount('Promotion')).toHaveText('0.00¤');
+
+            const itemsPrice = await summaryAmount('Items').innerText();
+            const expectedInMinorUnits = toMinorUnits(itemsPrice) + toMinorUnits(quotedDeliveryPrice);
+            const expectedTotal = `${(expectedInMinorUnits / 100).toFixed(2)}¤`;
+            await expect(summaryAmount('Total Price')).toHaveText(expectedTotal);
+        });
+    });
 });
