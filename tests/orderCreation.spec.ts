@@ -175,7 +175,8 @@ test.describe('Выбор данных и подтверждение заказ�
     });
 
     test('[AT-03] Стоимость one day delivery учитывается в итоговой стоимости', async ({ context, page, request, baseURL }) => {
-        const amountPattern = /^\d+\.\d{2}\s*¤$/;
+        const productName = 'Apple Juice (1000ml)';
+        const amountPattern = /^\d+(?:\.\d{1,2})?\s*¤$/;
 
         function summaryAmount(label: string) {
             const labelCell = page.getByRole('cell', { name: label, exact: true });
@@ -185,16 +186,25 @@ test.describe('Выбор данных и подтверждение заказ�
         }
 
         function toMinorUnits(amount: string) {
-            return Number(amount.replace(/\D/g, ''));
+            return Math.round(Number.parseFloat(amount) * 100);
+        }
+
+        function formatAmount(amountInMinorUnits: number) {
+            return `${(amountInMinorUnits / 100).toFixed(2)}¤`;
         }
 
         await test.step('Предусловия: Пользователь авторизован, у пользователя есть сохраненная адрес доставки и сохраненная карта. В корзине есть один товар “Apple Juice (1000ml)”. Скидки не применены.', async () => {
-            await prepareCheckoutWithProduct({ context, page, request, baseURL }, 'Apple Juice (1000ml)');
+            await prepareCheckoutWithProduct({ context, page, request, baseURL }, productName);
         });
 
-        const quotedDeliveryPrice = await test.step('Шаги:', async () => {
-            await test.step('1. Пользователь открывает корзину и нажимает “Checkout”', async () => {
-                await openCheckout(page);
+        const { itemPrice, deliveryPrice } = await test.step('Шаги:', async () => {
+            const itemPrice = await test.step('1. Пользователь открывает корзину и нажимает “Checkout”', async () => {
+                await page.getByRole('button', { name: /Show the shopping cart/i }).click();
+                const productCell = page.getByRole('cell', { name: productName, exact: true });
+                const productRow = page.getByRole('row').filter({ has: productCell });
+                const priceInBasket = await productRow.getByRole('cell', { name: amountPattern }).innerText();
+                await page.getByRole('button', { name: 'Checkout', exact: true }).click();
+                return toMinorUnits(priceInBasket);
             });
 
             await test.step('2. Пользователь выбирает сохраненный адрес доставки и нажимает “Continue”', async () => {
@@ -204,24 +214,21 @@ test.describe('Выбор данных и подтверждение заказ�
             const deliveryPrice = await test.step('3. Пользователь запоминает указанную стоимость “One Day Delivery”, выбирает этот способ доставки и нажимает “Contitnue”', async () => {
                 const price = await oneDayDeliveryRow(page).getByRole('cell', { name: amountPattern }).innerText();
                 await chooseOneDayDelivery(page);
-                return price.trim();
+                return toMinorUnits(price);
             });
 
             await test.step('4. Пользователь выбирает сохраненную карту и переходит к итогам заказа', async () => {
                 await chooseSavedCard(page);
             });
 
-            return deliveryPrice;
+            return { itemPrice, deliveryPrice };
         });
 
         await test.step('Ожидаемый результат: В итогах заказа стоимость доставки совпадает с ценой, указанной при выборе “One Day Delivery”. Итоговая стоимость равна стоимости товара, а также его доставки.', async () => {
-            await expect(summaryAmount('Delivery')).toHaveText(quotedDeliveryPrice);
+            await expect(summaryAmount('Delivery')).toHaveText(formatAmount(deliveryPrice));
+            await expect(summaryAmount('Items')).toHaveText(formatAmount(itemPrice));
             await expect(summaryAmount('Promotion')).toHaveText('0.00¤');
-
-            const itemsPrice = await summaryAmount('Items').innerText();
-            const expectedInMinorUnits = toMinorUnits(itemsPrice) + toMinorUnits(quotedDeliveryPrice);
-            const expectedTotal = `${(expectedInMinorUnits / 100).toFixed(2)}¤`;
-            await expect(summaryAmount('Total Price')).toHaveText(expectedTotal);
+            await expect(summaryAmount('Total Price')).toHaveText(formatAmount(itemPrice + deliveryPrice));
         });
     });
 
