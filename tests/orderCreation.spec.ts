@@ -150,4 +150,27 @@ test.describe('Выбор данных и подтверждение заказ�
             await expect(page.getByRole('cell', { name: productName, exact: true })).toBeVisible();
         });
     });
+
+    test('[AT-02] Оформления без выбора адреса доставки', async ({ context, page, request, baseURL }) => {
+        await test.step('Предусловия: Пользователь авторизирован и у пользователя есть адрес, который он сохранил. В корзине есть товар.', async () => {
+            await prepareCheckoutWithProduct({ context, page, request, baseURL }, 'Apple Juice (1000ml)');
+        });
+
+        await test.step('Шаги:', async () => {
+            await test.step('1. Пользователь переходит в корзину и нажимает “Checkout”', async () => {
+                await openCheckout(page);
+            });
+
+            await test.step('2. Пользователь оставляет все адреса не выбранными.', async () => {
+                await getOnlySavedOption(page);
+                await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+            });
+        });
+
+        await test.step('Ожидаемый результат: Кнопка “Continue” не нажимается. Пользователь остается на странице выбора адреса.', async () => {
+            await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();
+            await expect(page.getByRole('heading', { name: 'Select an address', exact: true })).toBeVisible();
+            await expect(page).toHaveURL(/#\/address\/select/);
+        });
+    });
 });
