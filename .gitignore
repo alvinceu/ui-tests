@@ -3,6 +3,7 @@ node_modules/
 
 # Результаты тестов и отчёты Playwright
 /test-results/
+/test-reports/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
