@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { createPreparedUser, TestUser } from '../helpers/userSetup';
 import { CheckoutFixtures, prepareCheckoutWithProduct } from '../helpers/checkoutSetup';
+import {
+    openCheckout,
+    chooseOneDayDelivery,
+    chooseSavedCard,
+    chooseSavedAddress,
+    getOnlySavedOption,
+    oneDayDeliveryRow
+} from '../helpers/buttonClickers';
 
 test.describe('Оформление заказа', () => {
     let user: TestUser;
@@ -57,42 +65,6 @@ test.describe('Оформление заказа', () => {
 // Хеллперы для своих тестов оставил тут, можно перенести, если будет настроение и т.д. + учитывайте коммент выше.
 // Я не против, если в конечном итоге будет один describe после того, как будут какие-то изменения по коду и т.д.
 test.describe('Выбор данных и подтверждение заказа', () => {
-    async function openCheckout(page: CheckoutFixtures['page']) {
-        await page.getByRole('button', { name: /Show the shopping cart/i }).click();
-        await page.getByRole('button', { name: 'Checkout', exact: true }).click();
-    }
-
-    async function getOnlySavedOption(page: CheckoutFixtures['page']) {
-        const option = page.getByRole('table').getByRole('radio');
-        // NOTE:
-        // первопричина падения при изменениях скорее всего будет тут
-        // если вдруг подготовка пользователя будет допускать больше определенных параметров
-        await expect(option).toHaveCount(1);
-        await expect(option).toBeVisible();
-        return option;
-    }
-
-    async function chooseSavedAddress(page: CheckoutFixtures['page']) {
-        const address = await getOnlySavedOption(page);
-        await address.click();
-        await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    }
-
-    function oneDayDeliveryRow(page: CheckoutFixtures['page']) {
-        return page.getByRole('row').filter({ hasText: 'One Day Delivery' });
-    }
-
-    async function chooseOneDayDelivery(page: CheckoutFixtures['page']) {
-        await oneDayDeliveryRow(page).getByRole('radio').click();
-        await page.getByRole('button', { name: 'Proceed to delivery method selection' }).click();
-    }
-
-    async function chooseSavedCard(page: CheckoutFixtures['page']) {
-        const card = await getOnlySavedOption(page);
-        await card.click();
-        await page.getByRole('button', { name: 'Proceed to review' }).click();
-    }
-
     test('[AT-01] Создание заказа с сохраненной картой', async ({ context, page, request, baseURL }) => {
         const productName = 'Apple Juice (1000ml)';
         await test.step('Предусловия: Пользователь авторизован, у пользователя есть адрес доставки и способ оплаты, корзина содержит один товар “Apple Juice (1000ml)”.', async () => {
