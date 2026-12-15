@@ -20,17 +20,32 @@
 
 ## Локальный запуск
 
-Нужны node.js 22+ и docker compose. Команды надо выполнить из корня проекта. На linux надо убрать `.cmd`.
+Требования:
 
-```powershell
-npm.cmd ci
-npx.cmd playwright install chromium
+* Node.JS версии 22+
+* Docker
+
+Команды для установки 
+
+```bash
+npm ci
+npx playwright install chromium
 docker compose --env-file compose/juice-shop.env -f compose/compose.yaml up -d
 ```
 
-Когда [магазин откроется](http://127.0.0.1:3000), надо написать `npm.cmd run test:twice`. Оба отчёта будут в `test-reports/`.
+После запуска приложения на `localhost:3000` тесты запускаются с помощью команды:
 
-Для остановки магазина надо заменить в команде `up -d` на `down`.
+```bash
+npm run test:twice
+```
+
+Отчеты тестирования будут сохранены в папке `test-reports/`
+
+Остановить приложение можно с помощью команды:
+
+```bash
+docker compose down
+```
 
 ## Отчёты на GitHub
 
