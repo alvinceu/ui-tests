@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createPreparedUser, TestUser } from '../helpers/userSetup';
+import { CheckoutFixtures, prepareCheckoutWithProduct } from '../helpers/checkoutSetup';
 
 test.describe('Оформление заказа', () => {
     let user: TestUser;
@@ -56,31 +57,6 @@ test.describe('Оформление заказа', () => {
 // Хеллперы для своих тестов оставил тут, можно перенести, если будет настроение и т.д. + учитывайте коммент выше.
 // Я не против, если в конечном итоге будет один describe после того, как будут какие-то изменения по коду и т.д.
 test.describe('Выбор данных и подтверждение заказа', () => {
-    type CheckoutFixtures = Pick<
-        import('@playwright/test').PlaywrightTestArgs & import('@playwright/test').PlaywrightTestOptions,
-        'context' | 'page' | 'request' | 'baseURL'
-    >;
-
-    async function prepareCheckoutWithProduct({ context, page, request, baseURL }: CheckoutFixtures, productName: string) {
-        const { token, bid } = await createPreparedUser(request);
-
-        await context.addCookies([
-            { name: 'welcomebanner_status', value: 'dismiss', url: baseURL },
-            { name: 'cookieconsent_status', value: 'dismiss', url: baseURL },
-            { name: 'language', value: 'en', url: baseURL },
-        ]);
-        await context.addInitScript(({ token, bid }) => {
-            window.localStorage.setItem('token', token);
-            window.sessionStorage.setItem('bid', bid);
-        }, { token, bid });
-
-        await page.goto('/');
-        await page.locator('mat-card')
-            .filter({ hasText: productName })
-            .getByRole('button', { name: /Add to Basket/i })
-            .click();
-    }
-
     async function openCheckout(page: CheckoutFixtures['page']) {
         await page.getByRole('button', { name: /Show the shopping cart/i }).click();
         await page.getByRole('button', { name: 'Checkout', exact: true }).click();
