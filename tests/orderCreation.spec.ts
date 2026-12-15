@@ -38,7 +38,11 @@ test.describe('Оформление заказа', () => {
             .locator('mat-card')
             .filter({ hasText: 'Apple Juice (1000ml)' });
 
+        const addToBasketResponse = page.waitForResponse(
+            r => r.url().includes('/api/BasketItems') && r.request().method() === 'POST'
+        );
         await appleJuiceCard.getByRole('button', { name: /Add to Basket/i }).click();
+        await addToBasketResponse;
 
         // 2. Открываем корзину
         await page.getByRole('button', { name: /Show the shopping cart/i }).click();
