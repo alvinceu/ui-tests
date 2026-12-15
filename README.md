@@ -46,7 +46,7 @@ docker compose down
 Отчеты доступны на GitHub Pages:
 
 * Первый запуск - <https://alvinceu.github.io/ui-tests/reports/run-1/index.html>
-* Второй запуск - <https://alvinceu.github.io/ui-tests/reports/run-1/index.html>
+* Второй запуск - <https://alvinceu.github.io/ui-tests/reports/run-2/index.html>
 
 ### Результаты двух прогонов
 
