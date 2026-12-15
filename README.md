@@ -47,17 +47,12 @@ npm run test:twice
 docker compose down
 ```
 
-## Отчёты на GitHub
+## Отчеты
 
+Отчеты доступны на GitHub Pages:
 
-
-Откройте [Actions](https://github.com/alvinceu/ui-tests/actions) -> Checkout tests -> последний по времени запуск master ветки -> у Publish reports будет ссылка там откроется html страница с выбором двух прогонов.
-
-![img.png](docs/images/img.png)
-
-![img_1.png](docs/images/img_1.png)
-
-![img_2.png](docs/images/img_2.png)
+* Первый запуск - <https://alvinceu.github.io/ui-tests/reports/run-1/index.html>
+* Второй запуск - <https://alvinceu.github.io/ui-tests/reports/run-1/index.html>
 
 ### Результаты двух прогонов
 
