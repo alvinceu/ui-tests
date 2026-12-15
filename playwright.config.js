@@ -1,4 +1,4 @@
-const { readFileSync } = require('node:fs');
+﻿const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { parseEnv } = require('node:util');
 const { defineConfig } = require('@playwright/test');
@@ -14,6 +14,7 @@ module.exports = defineConfig({
         ['html', { open: 'never' }]
     ],
     use: {
+        actionTimeout: 10_000,
         baseURL: `http://${host}:${port}`,
         browserName: 'chromium',
         screenshot: 'only-on-failure',
