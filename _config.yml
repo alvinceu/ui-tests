@@ -1,0 +1,13 @@
+title: Отчет по ПР7
+description: мяу
+url: "https://alvinceu.github.io"
+repository: alvinceu/ui_tests
+
+theme: jekyll-theme-primer
+
+exclude:
+  - .github/
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/

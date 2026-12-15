@@ -21,3 +21,5 @@ playwright.env
 .env.local
 
 !playwright-report/index.html
+
+_site
