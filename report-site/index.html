@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&amp;display=swap">
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #1a1a1a;
+            --border: #2a2a2a;
+            --green: #658761;
+            --white: #dcc9a9;
+            background: var(--background);
+            color: var(--white);
+            font-family: "Barlow", system-ui, sans-serif;
+        }
+
+        body {
+            box-sizing: border-box;
+            display: grid;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            place-items: center;
+        }
+
+        main {
+            width: min(100%, 492px);
+        }
+
+        .intro,
+        .report-card {
+            display: grid;
+            box-sizing: border-box;
+            min-height: 160px;
+            padding: 24px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+            text-align: center;
+        }
+
+        .intro {
+            margin: 0 0 16px;
+            font-size: 1.5rem;
+        }
+
+        .reports {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .report-card {
+            color: var(--green);
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .report-card:hover,
+        .report-card:focus-visible {
+            border-color: var(--green);
+        }
+
+        .report-card:focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 3px;
+        }
+
+        @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+            .report-card {
+                transition: transform 500ms ease;
+            }
+
+            .report-card.is-tilting {
+                transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.05);
+                transition: none;
+            }
+        }
+
+        @media (max-width: 540px) {
+            main {
+                max-width: 240px;
+            }
+
+            .reports {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <title>Отчёты</title>
+</head>
+<body>
+    <main>
+        <h1 class="intro">Отчёты</h1>
+
+        <nav class="reports" aria-label="Отчёты о прогонах">
+            <a class="report-card" href="run-1/index.html">Первый прогон</a>
+            <a class="report-card" href="run-2/index.html">Второй прогон</a>
+        </nav>
+    </main>
+    <script>
+        for (const card of document.querySelectorAll('.report-card')) {
+            let bounds;
+
+            card.addEventListener('mouseenter', () => {
+                bounds = card.getBoundingClientRect();
+            });
+
+            card.addEventListener('mousemove', ({ clientX, clientY }) => {
+                if (!bounds) return;
+
+                const horizontal = (clientX - bounds.left) / bounds.width - 0.5;
+                const vertical = (clientY - bounds.top) / bounds.height - 0.5;
+                card.style.setProperty('--tilt-x', `${-vertical * 60}deg`);
+                card.style.setProperty('--tilt-y', `${horizontal * 60}deg`);
+                card.classList.add('is-tilting');
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('is-tilting');
+            });
+        }
+    </script>
+</body>
+</html>

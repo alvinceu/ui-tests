@@ -62,26 +62,11 @@ jobs:
           test "${#reports[@]}" -eq 1
           site="$RUNNER_TEMP/checkout-pages"
           mkdir -p "$site"
+          cp report-site/index.html "$site/"
           for run in 1 2; do
             test -s "${reports[0]}run-$run/html/index.html"
             cp -R "${reports[0]}run-$run/html" "$site/run-$run"
           done
-          cat > "$site/index.html" <<'HTML'
-          <!doctype html>
-          <html lang="ru">
-          <head>
-              <meta charset="utf-8">
-              <title>Отчёты Checkout</title>
-          </head>
-          <body>
-              <h1>Отчёты Checkout</h1>
-              <ul>
-                  <li><a href="run-1/index.html">Первый прогон</a></li>
-                  <li><a href="run-2/index.html">Второй прогон</a></li>
-              </ul>
-          </body>
-          </html>
-          HTML
 
       - name: Upload the reports site
         if: github.ref_name == github.event.repository.default_branch
