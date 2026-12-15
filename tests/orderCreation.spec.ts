@@ -30,7 +30,7 @@ test.describe('Оформление заказа', () => {
         }, { token: user.token, bid: user.bid });
     });
 
-    test('Переход к созданию заказа', async ({ page }) => {
+    test('[CRTN-01] Переход к созданию заказа', async ({ page }) => {
         await page.goto('/');
 
         // 1. Добавляем товар в корзину
