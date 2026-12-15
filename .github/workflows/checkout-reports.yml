@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - '**'
+    paths-ignore:
+      - 'README.md'
+      - 'docs/images/**'
   workflow_dispatch:
 
 permissions:
