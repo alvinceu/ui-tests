@@ -51,9 +51,14 @@ jobs:
 
       - name: Run both test passes
         env:
-          JUICE_SHOP_COUPON: ${{ vars.JUICE_SHOP_COUPON }}
-          JUICE_SHOP_DISCOUNT_PERCENT: ${{ vars.JUICE_SHOP_DISCOUNT_PERCENT }}
-        run: npm run test:twice
+          JUICE_SHOP_COUPON: ${{ secrets.JUICE_SHOP_COUPON || vars.JUICE_SHOP_COUPON }}
+          JUICE_SHOP_DISCOUNT_PERCENT: ${{ secrets.JUICE_SHOP_DISCOUNT_PERCENT || vars.JUICE_SHOP_DISCOUNT_PERCENT }}
+        run: |
+          if [[ -z "${JUICE_SHOP_COUPON//[[:space:]]/}" || -z "${JUICE_SHOP_DISCOUNT_PERCENT//[[:space:]]/}" ]]; then
+            echo "::error::Set JUICE_SHOP_COUPON and JUICE_SHOP_DISCOUNT_PERCENT in GitHub Actions repository secrets."
+            exit 1
+          fi
+          npm run test:twice
 
       - name: Save Playwright reports
         if: always()
