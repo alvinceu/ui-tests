@@ -50,6 +50,9 @@ jobs:
             "http://${JUICE_SHOP_HOST}:${JUICE_SHOP_PORT}/"
 
       - name: Run both test passes
+        env:
+          JUICE_SHOP_COUPON: ${{ vars.JUICE_SHOP_COUPON }}
+          JUICE_SHOP_DISCOUNT_PERCENT: ${{ vars.JUICE_SHOP_DISCOUNT_PERCENT }}
         run: npm run test:twice
 
       - name: Save Playwright reports
